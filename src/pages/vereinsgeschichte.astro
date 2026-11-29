@@ -103,7 +103,9 @@ const paragraphs = (text: string) => text.split(/\n\s*\n/).map((p) => p.trim()).
 <script>
   // A milestone card or a #jahr-… link opens the chapter of that year first
   function openYear() {
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const target = location.hash
+      ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      : null;
     const chapter = target?.closest("details");
     if (!target || !chapter) return;
     chapter.open = true;
