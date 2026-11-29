@@ -36,7 +36,9 @@ const day = format({ day: "numeric" });
             {data.teaser && <p class="mb-0 mt-2">{data.teaser}</p>}
           </div>
         </div>
-        <a href="/xmas-ball" class="btn btn-primary shrink-0">Team anmelden</a>
+        <a href="/xmas-ball" class="btn btn-primary shrink-0">
+          {data.signup ? "Team anmelden" : "Infos & Turnier-App"}
+        </a>
       </div>
     </section>
   )

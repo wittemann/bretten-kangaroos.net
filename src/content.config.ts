@@ -83,6 +83,10 @@ const xmasBallCollection = defineCollection({
     deadline: z.preprocess((d) => d || undefined, z.coerce.date().optional()),
     teaser: optionalString,
     image: optionalString,
+    // sign-up form, deadline and "anmelden" buttons; off once it's closed
+    signup: z.boolean().default(true),
+    // tournament app (schedule, results), shown as a button when set
+    app_url: optionalString,
     // also the sign-up options; public/signup.php accepts any category name
     categories: z
       .array(

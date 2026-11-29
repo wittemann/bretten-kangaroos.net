@@ -4,8 +4,10 @@ active: true
 date: 2026-12-12
 place: Hallensportanlage „Im Grüner“ (Bretten)
 deadline: 2026-11-22
-teaser: Die Bretten Kangaroos laden zum dritten Xmas-Ball Hallenturnier ein –
-  dieses Jahr erstmals mit einer Jugend-Kategorie. Meldet jetzt eure Teams an!
+teaser: Der dritte Xmas-Ball steht vor der Tür – alle Kategorien sind
+  ausgebucht. Spielplan und Ergebnisse gibt es in unserer Turnier-App.
+signup: false
+app_url: https://tournament-five-ecru.vercel.app/
 categories:
   - name: T-Ball
     years: 2018 und jünger
@@ -22,7 +24,7 @@ categories:
 ---
 ## Das Event
 
-Die Bretten Kangaroos laden bereits jetzt herzlich zum dritten **Xmas-Ball Hallenturnier** ein. Dieses Jahr erstmals mit einer Jugend-Kategorie.
+Am 12. Dezember findet der dritte **Xmas-Ball Hallenturnier** der Bretten Kangaroos statt – dieses Jahr erstmals mit einer Jugend-Kategorie. Alle Kategorien sind ausgebucht, vielen Dank für die vielen Anmeldungen!
 
 ## Die Anlage
 
@@ -36,13 +38,12 @@ Unsere moderne Hallensportanlage bietet optimale Bedingungen für Indoor Basebal
 - **Pokale** für die Plätze 1–4
 - **Xmas-Ball Medaille** für alle Teilnehmer
 
-## So geht’s
+## Turnier-App
 
-- **Anmelden** über das Anmeldeformular unten
-- **Zahlung:** Die Infos zum Überweisen der Startgebühr bekommt ihr nach der Anmeldung
+Spielplan, Gruppen und Ergebnisse findet ihr in unserer [Turnier-App](https://tournament-five-ecru.vercel.app/) – am besten schon vor dem Turniertag aufs Handy legen.
 
 ## Kontakt
 
 Fragen zum Turnier? Wir helfen gerne weiter: [xmasball@bretten-kangaroos.net](mailto:xmasball@bretten-kangaroos.net)
 
-Wir freuen uns auf viele angemeldete Vereine und einen tollen Baseballtag in Bretten!
+Wir freuen uns auf alle Teams und einen tollen Baseballtag in Bretten!

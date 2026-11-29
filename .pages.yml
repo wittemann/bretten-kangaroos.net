@@ -136,6 +136,12 @@ content:
       - { name: place, label: Ort, type: string }
       - { name: deadline, label: Anmeldeschluss, type: date }
       - { name: teaser, label: Kurztext für die Startseite, type: text }
+      - name: signup
+        label: Anmeldung offen
+        type: boolean
+        default: true
+        description: "Wenn aus: Anmeldeformular, Anmeldeschluss und „Anmelden“-Knöpfe verschwinden"
+      - { name: app_url, label: Link zur Turnier-App, type: string, description: "z. B. https://… – erscheint als Knopf „Zur Turnier-App“ (Spielplan, Ergebnisse)" }
       - name: categories
         label: Kategorien
         type: object

@@ -1,5 +1,5 @@
 ---
-// /xmas-ball – tournament infos and sign-up form. Only built while
+// /xmas-ball – tournament infos, sign-up form (while "signup") and app link. Only built while
 // content/xmas-ball.md has "active: true" (a dynamic route, so the page can
 // be left out entirely).
 import Base from "@/layouts/Base.astro";
@@ -13,7 +13,8 @@ export async function getStaticPaths() {
 }
 
 const xmasBall = (await getEntry("xmasBall", "xmas-ball"))!;
-const { title, date, place, deadline, teaser, image, categories } = xmasBall.data;
+const { title, date, place, deadline, teaser, image, categories, signup, app_url } =
+  xmasBall.data;
 const { Content } = await render(xmasBall);
 
 // Dates come from YYYY-MM-DD, i.e. midnight UTC
@@ -34,13 +35,26 @@ const shortDate = new Intl.DateTimeFormat("de-DE", {
 const facts = [
   date && { label: "Datum", value: longDate.format(date) },
   place && { label: "Ort", value: place },
-  deadline && { label: "Anmeldeschluss", value: shortDate.format(deadline) },
+  signup && deadline && { label: "Anmeldeschluss", value: shortDate.format(deadline) },
 ].filter((fact) => !!fact);
 ---
 
 <Base title={title} description={teaser} image={image}>
   <TitleBand title={title} label="Hallenturnier">
-    <a href="#signup" class="btn btn-primary mt-6">Jetzt anmelden</a>
+    {
+      app_url && (
+        <a href={app_url} class="btn btn-primary mt-6" target="_blank" rel="noopener">
+          Zur Turnier-App
+        </a>
+      )
+    }
+    {
+      signup && (
+        <a href="#signup" class={`btn mt-6 ${app_url ? "btn-outline-primary ml-3" : "btn-primary"}`}>
+          Jetzt anmelden
+        </a>
+      )
+    }
   </TitleBand>
   <section class="py-12 md:py-16">
     <div class="container-wide max-w-3xl">
@@ -93,7 +107,11 @@ const facts = [
       </div>
     </div>
   </section>
-  <TournamentSignup
-    categories={categories.map(({ name, full }) => ({ name, full }))}
-  />
+  {
+    signup && (
+      <TournamentSignup
+        categories={categories.map(({ name, full }) => ({ name, full }))}
+      />
+    )
+  }
 </Base>
