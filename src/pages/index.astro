@@ -5,6 +5,7 @@ import Base from "@/layouts/Base.astro";
 import LatestResults from "@/layouts/components/LatestResults.astro";
 import XmasBallTeaser from "@/layouts/components/XmasBallTeaser.astro";
 import { getSinglePage } from "@/lib/contentParser.astro";
+import { seasonOf, slotsFor, type Season } from "@/lib/season";
 import { postTeamLabel } from "@/lib/teams";
 import { sortByDate } from "@/lib/utils/sortFunctions";
 import { plainify } from "@/lib/utils/textConverter";
@@ -15,6 +16,9 @@ const { title, hero_title, hero_text, hero_image } = home.data;
 
 const [featured, ...morePosts] = sortByDate(await getSinglePage("news")).slice(0, 4);
 const teams = (await getSinglePage("teams")).sort((a, b) => a.data.order - b.data.order);
+// Team cards show the training of the build's season; the script below switches to today's
+const buildSeason = seasonOf();
+const seasons: Season[] = ["sommer", "winter"];
 
 const longDate = new Intl.DateTimeFormat("de-DE", {
   day: "numeric",
@@ -100,7 +104,6 @@ const postMeta = (post: NonNullable<typeof featured>) =>
     <ul class="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-line bg-line md:grid-cols-3">
       {
         teams.map((team) => {
-          const slot = team.data.training[0];
           return (
             <li class="bg-white">
               <a href={`/teams/${team.id}`} class="group flex h-full flex-col gap-1 p-4 md:p-6">
@@ -108,11 +111,20 @@ const postMeta = (post: NonNullable<typeof featured>) =>
                   {team.data.title}
                 </span>
                 {team.data.ages && <span class="text-sm md:text-[0.9375rem]">{team.data.ages}</span>}
-                {slot && (
-                  <span class="hidden text-[0.9375rem] md:block">
-                    {slot.days}, {slot.time}
-                  </span>
-                )}
+                {seasons.map((season) => {
+                  const slot = slotsFor(team.data.training, season)[0];
+                  return (
+                    slot && (
+                      <span
+                        class="hidden text-[0.9375rem] md:block [&[hidden]]:!hidden"
+                        data-home-season={season}
+                        hidden={season !== buildSeason}
+                      >
+                        {slot.days}, {slot.time}
+                      </span>
+                    )
+                  );
+                })}
               </a>
             </li>
           );
@@ -127,3 +139,13 @@ const postMeta = (post: NonNullable<typeof featured>) =>
     </ul>
   </section>
 </Base>
+
+<script>
+  import { seasonOf } from "@/lib/season";
+
+  // Switch the team cards to today's season if the build ran in the other one
+  const season = seasonOf();
+  document.querySelectorAll<HTMLElement>("[data-home-season]").forEach((el) => {
+    el.hidden = el.dataset.homeSeason !== season;
+  });
+</script>

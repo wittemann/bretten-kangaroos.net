@@ -2,25 +2,18 @@
 import Base from "@/layouts/Base.astro";
 import TitleBand from "@/components/TitleBand.astro";
 import { getSinglePage } from "@/lib/contentParser.astro";
+import { seasonOf, slotsFor } from "@/lib/season";
 
 const teams = (await getSinglePage("teams"))
   .filter((team) => team.data.training.length > 0)
   .sort((a, b) => a.data.order - b.data.order);
 
-// Winter training runs November to February, summer March to October.
 // The build picks the season of its date, the script below the one of today.
 const seasons = [
   { key: "winter", button: "Winter · Halle", text: "Gerade läuft das Wintertraining (ca. November bis Februar)." },
   { key: "sommer", button: "Sommer · Ballpark", text: "Gerade läuft das Sommertraining (ca. März bis Oktober)." },
 ] as const;
-type Season = (typeof seasons)[number]["key"];
-
-const seasonOf = (month: number): Season => (month >= 2 && month <= 9 ? "sommer" : "winter");
-const buildSeason = seasonOf(new Date().getMonth());
-
-// A slot without season counts for both; the season name starts the free text field
-const slotsFor = (training: (typeof teams)[number]["data"]["training"], season: Season) =>
-  training.filter((slot) => !slot.season || slot.season.toLowerCase().startsWith(season));
+const buildSeason = seasonOf();
 
 const steps = [
   { title: "Team finden", text: "Die Teams sind nach Alter eingeteilt – siehe Tabelle unten." },
@@ -157,6 +150,8 @@ const steps = [
 </Base>
 
 <script>
+  import { seasonOf } from "@/lib/season";
+
   // Show the season of today; the buttons switch by hand
   const root = document.querySelector<HTMLElement>("[data-training]");
   if (root) {
@@ -167,8 +162,7 @@ const steps = [
         panel.hidden = panel.dataset.seasonPanel !== season;
       });
     };
-    const month = new Date().getMonth();
-    show(month >= 2 && month <= 9 ? "sommer" : "winter");
+    show(seasonOf());
     buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.season!)));
   }
 </script>
