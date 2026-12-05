@@ -1,10 +1,15 @@
 ---
-title: "3. Xmas-Ball in Bretten – Baseball-Action den ganzen Tag!"
+title: 3. Xmas-Ball in Bretten – Baseball-Action den ganzen Tag!
 date: 2026-12-05
-author: "Michael Wittemann"
+author: Michael Wittemann
+image: /images/Bild_2026.jpg
+gallery:
+  - /images/Gruppen.jpeg
+  - /images/Jugend.jpeg
+  - /images/Schueler.png
+  - /images/Tball.png
 draft: false
 ---
-
 30 Mannschaften aus elf Vereinen, drei Altersklassen und ein ganzer Tag voller Baseball: Am Samstag, den 12. Dezember 2026, laden die Bretten Kangaroos zur dritten Auflage ihres Xmas-Ball-Hallenturniers in die Hallensportanlage „Im Grüner“ in Bretten ein.
 
 Nachwuchsmannschaften aus Baden-Württemberg und Hessen reisen nach Bretten, um sich kurz vor Weihnachten noch einmal sportlich zu messen und gemeinsam einen abwechslungsreichen Baseballtag zu erleben.
