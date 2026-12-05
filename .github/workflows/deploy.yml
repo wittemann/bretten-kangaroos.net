@@ -115,7 +115,11 @@ jobs:
 
           # Web root: exact copy of dist/. private/ only gets vendor/ –
           # signup-config.php and ratelimit/ are never touched.
+          # Two passes: first only files missing on the server (new posts,
+          # new images), then the full mirror. So pages that link to a new
+          # post (start page, news list) never go live before the post itself.
           lftp_run "
+            mirror --reverse --only-missing --no-perms --parallel=4 --verbose=1 dist/ '$web_root/';
             mirror --reverse --delete --no-perms --parallel=4 --verbose=1 dist/ '$web_root/';
             mkdir -p -f '$private_dir/vendor';
             mirror --reverse --delete --no-perms --parallel=4 --verbose=1 server/vendor/ '$private_dir/vendor/';
