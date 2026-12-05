@@ -44,11 +44,11 @@ content:
         description: "Leer lassen bei Vereins-News – sie erscheinen dann nur unter „Alle“"
         options:
           values:
-            - { name: herren, label: Herren }
-            - { name: jugend, label: Jugend }
-            - { name: schueler, label: Schüler }
-            - { name: t-ball, label: T-Ball }
-            - { name: softball, label: Softball }
+            - { value: herren, label: Herren }
+            - { value: jugend, label: Jugend }
+            - { value: schueler, label: Schüler }
+            - { value: t-ball, label: T-Ball }
+            - { value: softball, label: Softball }
       - name: old_team
         label: Früheres Team
         type: string
