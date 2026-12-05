@@ -32,8 +32,8 @@ content:
     view:
       fields: [title, date, team]
       primary: title
-      sort: date
-      order: desc
+      sort: [date]
+      default: { sort: date, order: desc }
     fields:
       - { name: title, label: Titel, type: string, required: true }
       - { name: date, label: Datum, type: date, required: true }
@@ -82,8 +82,8 @@ content:
     view:
       fields: [title, order]
       primary: title
-      sort: order
-      order: asc
+      sort: [order]
+      default: { sort: order, order: asc }
     fields:
       - { name: title, label: Name, type: string, required: true }
       - { name: order, label: Reihenfolge, type: number, default: 100, description: "Kleinere Zahl = weiter vorne" }
@@ -270,8 +270,8 @@ content:
     view:
       fields: [name, order]
       primary: name
-      sort: order
-      order: asc
+      sort: [order]
+      default: { sort: order, order: asc }
     fields:
       - { name: name, label: Name, type: string, required: true }
       - { name: logo, label: Logo, type: image, required: true, options: { media: images } }
