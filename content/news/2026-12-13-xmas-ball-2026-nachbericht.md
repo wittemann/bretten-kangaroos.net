@@ -1,8 +1,17 @@
 ---
-title: "3. Xmas-Ball der Bretten Kangaroos – Ein voller Erfolg!"
+title: 3. Xmas-Ball der Bretten Kangaroos – Ein voller Erfolg!
 date: 2026-12-13
 author: Michael Wittemann
-image: /images/Bild_2026.jpg
+image: /images/Bild-1.png
+gallery:
+  - /images/WhatsApp Image 2026-12-13 at 10.58.09.jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.53 (1).jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.53 (2).jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.54 (4).jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.54 (7).jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.54 (10).jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.55 (2).jpeg
+  - /images/WhatsApp Image 2026-12-13 at 10.59.55.jpeg
 draft: false
 ---
 **30 Mannschaften, 11 Vereine, 73 Spiele und ein ganzer Tag voller Baseball-Action.**
