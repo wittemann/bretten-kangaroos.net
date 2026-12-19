@@ -3,11 +3,18 @@
 // Spielplan-Clubhaus.dc.html): upcoming games grouped by day with "In meinen
 // Kalender", the subscription box, then results grouped by month. Rows carry
 // data-team for the filter pills in the title band (BsmTeamFilter).
-import { formatTime, splitGames, teams, type GameWithLeague } from "@/lib/bsm";
+// With homeOnly it lists the home games of all teams (/heimspiele).
+import { formatTime, isHomeGame, splitGames, teams, type GameWithLeague } from "@/lib/bsm";
 import { googleEventUrl, isCanceled } from "@/lib/calendar";
 import CalendarSubscribe from "@/components/CalendarSubscribe.astro";
 
-const { upcoming, results } = splitGames();
+type Props = { homeOnly?: boolean };
+
+const { homeOnly = false } = Astro.props;
+const all = splitGames();
+const listed = (game: GameWithLeague) => !homeOnly || isHomeGame(game);
+const upcoming = all.upcoming.filter(listed);
+const results = all.results.filter(listed);
 
 const TIME_ZONE = "Europe/Berlin";
 const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date(iso));
@@ -32,6 +39,11 @@ const days = groupBy(upcoming, (g) => dayKey(g.start));
 const months = groupBy(results, (g) => dayKey(g.start).slice(0, 7));
 
 const leagueLine = (game: GameWithLeague) => game.league.label.replace(" – ", " · ");
+// "Heimspiel" goes without saying in the list of home games
+const place = (game: GameWithLeague) => {
+  if (isHomeGame(game)) return homeOnly ? null : "Heimspiel";
+  return `Auswärts${game.field?.city ? ` in ${game.field.city}` : ""}`;
+};
 const mapsUrl = (game: GameWithLeague) =>
   game.field &&
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -57,11 +69,11 @@ const nextSeason = now.getMonth() >= 8 ? now.getFullYear() + 1 : null;
 
 <div data-bsm-games class="flex flex-col gap-12">
   <section data-section aria-labelledby="upcoming-games">
-    <h2 id="upcoming-games" class="mb-4">Nächste Spiele</h2>
+    <h2 id="upcoming-games" class="mb-4">{homeOnly ? "Nächste Heimspiele" : "Nächste Spiele"}</h2>
     <div class="flex flex-col gap-4">
       {
         days.map((games) => {
-          const homeDay = games.every((g) => g.isHome && !isCanceled(g));
+          const homeDay = games.every((g) => isHomeGame(g) && !isCanceled(g));
           return (
             <div class="rounded-[6px] border border-line" data-group>
               <div
@@ -79,7 +91,7 @@ const nextSeason = now.getMonth() >= 8 ? now.getFullYear() + 1 : null;
                   const meta = [
                     leagueLine(game),
                     doubleheader.get(game.id),
-                    game.isHome ? "Heimspiel" : `Auswärts${game.field?.city ? ` in ${game.field.city}` : ""}`,
+                    place(game),
                   ].filter(Boolean);
                   return (
                     <li
@@ -97,7 +109,7 @@ const nextSeason = now.getMonth() >= 8 ? now.getFullYear() + 1 : null;
                         </div>
                         <div class="text-sm">
                           {meta.join(" · ")}
-                          {!game.isHome && mapsUrl(game) && !canceled && (
+                          {!isHomeGame(game) && mapsUrl(game) && !canceled && (
                             <>
                               {" · "}
                               <a href={mapsUrl(game)} target="_blank" rel="noopener" class="text-primary underline underline-offset-2">Anfahrt</a>
@@ -138,13 +150,27 @@ const nextSeason = now.getMonth() >= 8 ? now.getFullYear() + 1 : null;
         {
           nextSeason
             ? `Die Saison ist vorbei. Die Termine für ${nextSeason} erscheinen hier, sobald der Verband sie veröffentlicht.`
-            : "Zurzeit sind keine Spiele angesetzt. Neue Termine erscheinen hier, sobald der Verband sie veröffentlicht."
+            : `Zurzeit sind keine ${homeOnly ? "Heimspiele" : "Spiele"} angesetzt. Neue Termine erscheinen hier, sobald der Verband sie veröffentlicht.`
         }
       </p>
     </div>
   </section>
 
-  <CalendarSubscribe teams={teams} />
+  {
+    homeOnly ? (
+      <CalendarSubscribe
+        feeds={[{ slug: "heimspiele", name: "Heimspiele" }]}
+        title="Heimspiele im Kalender abonnieren"
+        text="Die Heimspiele aller Teams landen automatisch in deinem Kalender."
+      />
+    ) : (
+      <CalendarSubscribe
+        feeds={[{ slug: "alle", name: "Alle Teams" }, ...teams]}
+        title="Spielplan im Kalender abonnieren"
+        text="Alle Spiele deines Teams landen automatisch in deinem Kalender."
+      />
+    )
+  }
 
   <section data-section data-results aria-labelledby="results">
     <h2 id="results" class="mb-4">Ergebnisse</h2>
@@ -172,10 +198,7 @@ const nextSeason = now.getMonth() >= 8 ? now.getFullYear() + 1 : null;
                       {" – "}
                       <span class:list={[game.away.isUs && "font-semibold"]}>{game.away.name}</span>
                       <div class="text-[13px] text-text">
-                        {leagueLine(game)}
-                        {" · "}
-                        {game.isHome ? "Heimspiel" : `Auswärts${game.field?.city ? ` in ${game.field.city}` : ""}`}
-                        {note && ` · ${note}`}
+                        {[leagueLine(game), place(game), note].filter(Boolean).join(" · ")}
                       </div>
                     </div>
                     <div class="col-start-2 flex items-center gap-3 sm:col-start-auto">

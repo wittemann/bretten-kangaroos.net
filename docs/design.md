@@ -50,6 +50,7 @@ Directions "Anzeigetafel" and "Kreide & Rasen" were dropped.
 /teams                  Teams-Übersicht
 /teams/<team>           herren, jugend, schueler, t-ball, softball
 /spielplan, /tabellen   BSM data
+/heimspiele             home games of all teams, linked from /spielplan and /ballpark
 /probetraining          all training times, generated from the team files
 /xmas-ball              tournament infos + sign-up form, only while a tournament is on
 /ballpark, /vereinsgeschichte, /foerderverein, /bkil, /sponsoren, /downloads, /kontakt
@@ -90,5 +91,7 @@ News details:
 - **"In meinen Kalender"** per game: menu with "Apple, Outlook & andere" (`.ics` download) and "Google Kalender" (prefilled link).
 - **"Spielplan abonnieren"**: one iCal feed per team plus one for all teams (`webcal://`, Google link, copy link). New dates,
   reschedules and cancellations come through on their own.
+- **`/heimspiele`**: the home games of all teams in the same layout, with its own feed `/kalender/heimspiele.ics`. The field
+  decides what a home game is (played in Bretten), not the home team in the BSM – they differ at T-Ball tournaments.
 - All generated at build time from the BSM cache – no external service. The weekend rebuilds keep the feeds fresh within
   an hour; calendar apps poll on their own schedule (Google can take several hours).

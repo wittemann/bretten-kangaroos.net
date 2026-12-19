@@ -83,7 +83,7 @@ function section(path) {
   if (p === "/" || p === "/index.html") return "Startseite";
   if (/^\/(news|aktuelles|\d{4}\/\d{2}\/\d{2}|category)(\/|$)/.test(p)) return "News";
   if (/^\/(teams|herren|jugend|schueler|t-ball|softball)(\/|$)/.test(p)) return "Teams";
-  if (/^\/spielplan/.test(p)) return "Spielplan";
+  if (/^\/(spielplan|heimspiele)/.test(p)) return "Spielplan";
   if (/^\/tabellen/.test(p)) return "Tabellen";
   if (/^\/(probetraining|mehr\/training)/.test(p)) return "Probetraining";
   if (/^\/(xmas-ball|turnieranmeldung)/.test(p)) return "Xmas-Ball";

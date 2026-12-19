@@ -83,6 +83,12 @@ export const standingsFor = (team?: string) =>
     (l) => config.leagues.find((c) => c.leagueId === l.leagueId)?.standings,
   );
 
+// Home games are the ones played in Bretten. At tournaments the BSM also lists
+// us as home team elsewhere and as away team on our own field, so the field
+// decides; isHome only counts while no field is set.
+export const isHomeGame = (game: Game) =>
+  game.field ? game.field.city === "Bretten" : game.isHome;
+
 // Upcoming games: planned or cancelled, not before today (cancelled ones stay
 // visible, struck through). Everything else (played, forfeits, or planned in
 // the past without a score) is a result.

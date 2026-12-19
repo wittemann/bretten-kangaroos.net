@@ -1,0 +1,30 @@
+---
+// Home games of all teams on one list: upcoming by day, then the season's
+// results, with a calendar feed of its own (/kalender/heimspiele.ics).
+import Base from "@/layouts/Base.astro";
+import BsmGames from "@/layouts/components/BsmGames.astro";
+---
+
+<Base
+  title="Heimspiele"
+  description="Alle Heimspiele der Bretten Kangaroos am Ballpark in Bretten, für alle Teams – auch als Kalender zum Abonnieren."
+>
+  <div class="page-title-band">
+    <div class="container-wide">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h1>Heimspiele</h1>
+        <a href="#abo" class="inline-flex min-h-[46px] items-center gap-2.5 rounded-[4px] border-2 border-forest px-5 font-heading text-[18px] font-semibold uppercase tracking-wide text-forest hover:bg-forest hover:text-white">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
+          Heimspiele abonnieren
+        </a>
+      </div>
+      <p class="mt-4">
+        Alle Teams auf einen Blick, gespielt wird am <a href="/ballpark" class="text-primary underline underline-offset-2">Kangaroos Ballpark</a>.
+      </p>
+    </div>
+  </div>
+  <div class="container-wide flex flex-col gap-8 pb-18 pt-12">
+    <BsmGames homeOnly />
+    <a href="/spielplan" class="inline-flex min-h-11 items-center self-start font-semibold text-primary hover:underline">Zum ganzen Spielplan →</a>
+  </div>
+</Base>

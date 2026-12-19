@@ -65,7 +65,8 @@ einen Monat, HTML immer frisch) und sperrt Dateien mit Punkt am Anfang.
 
 ## Spielplan und Tabellen (BSM)
 
-`/spielplan` und `/tabellen` zeigen Spiele und Tabellen aus dem BSM (Baseball Softball Manager).
+`/spielplan` und `/tabellen` zeigen Spiele und Tabellen aus dem BSM (Baseball Softball Manager),
+`/heimspiele` die Heimspiele aller Teams.
 `scripts/fetch-bsm.mjs` (`npm run bsm`) holt die Daten der Ligen aus
 `src/data/bsm-leagues.json` und schreibt `src/data/bsm-cache.json`, das die Seiten lesen. Ist der BSM
 nicht erreichbar, bleiben die alten Daten stehen, der Build bricht nie deswegen ab. Der Deploy-Workflow

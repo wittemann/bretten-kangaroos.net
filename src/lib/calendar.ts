@@ -1,7 +1,7 @@
 // iCalendar files from the BSM games: one feed per team plus one for all
-// teams (/kalender/<team>.ics, /kalender/alle.ics) and one file per game
-// (/kalender/spiel/<id>.ics). Built at build time, see design.md "Spielplan".
-import { leaguesFor, teamName, type GameWithLeague } from "@/lib/bsm";
+// teams (/kalender/<team>.ics, /kalender/alle.ics), one for all home games
+// (/kalender/heimspiele.ics) and one file per game (/kalender/spiel/<id>.ics). Built at build time, see design.md "Spielplan".
+import { isHomeGame, leaguesFor, teamName, type GameWithLeague } from "@/lib/bsm";
 
 // Games have no end time in the BSM; three hours fit a baseball game
 const GAME_HOURS = 3;
@@ -30,7 +30,7 @@ export const gameLocation = (game: GameWithLeague) =>
     : "";
 
 const gameDetails = (game: GameWithLeague) =>
-  [game.league.label, game.number && `Spiel ${game.number}`, game.isHome ? "Heimspiel" : "Auswärtsspiel"]
+  [game.league.label, game.number && `Spiel ${game.number}`, isHomeGame(game) ? "Heimspiel" : "Auswärtsspiel"]
     .filter(Boolean)
     .join(" · ");
 
