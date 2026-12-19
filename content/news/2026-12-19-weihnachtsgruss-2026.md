@@ -1,10 +1,10 @@
 ---
-title: "Frohe Weihnachten und ein sportliches Jahr 2027!"
+title: Frohe Weihnachten und ein sportliches Jahr 2027!
 date: 2026-12-19
-author: "Michael Wittemann"
+author: Michael Wittemann
+image: /images/Frohe Weihnachten von den Bretten Kangaroos.png
 draft: false
 ---
-
 Ein ereignisreiches Baseballjahr neigt sich dem Ende zu. Gemeinsam blicken wir auf viele spannende Spiele, sportliche Erfolge, tolle Veranstaltungen und zahlreiche schöne Momente auf und neben dem Baseballplatz zurück.
 
 Ein ganz besonderer Dank gilt allen Trainern, Betreuern, Eltern, Helfern, Sponsoren und Unterstützern, die sich das ganze Jahr über für die Bretten Kangaroos engagiert haben. Ohne euren Einsatz und eure Unterstützung wäre all das nicht möglich. Gemeinsam haben wir wieder einmal gezeigt, was unseren Verein ausmacht.
