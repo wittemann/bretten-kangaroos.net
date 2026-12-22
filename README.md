@@ -15,7 +15,7 @@ Astro-Website mit dem [Bookworm-Light-Theme](https://github.com/themefisher/book
 
 ## Lokal starten
 
-Voraussetzung: Node.js 22+ und npm.
+Voraussetzung: Node.js 22.23.4+ (der Deploy nutzt 24) und npm.
 
 ```bash
 npm install

@@ -13,17 +13,17 @@
     "stats": "node scripts/log-stats.mjs"
   },
   "dependencies": {
-    "@astrojs/check": "0.9.9",
-    "@astrojs/markdown-remark": "7.3.2",
-    "@astrojs/mdx": "7.0.0",
-    "@astrojs/react": "6.0.0",
-    "@astrojs/sitemap": "3.7.3",
+    "@astrojs/check": "0.9.12",
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/react": "7.1.11",
+    "@astrojs/sitemap": "3.7.8",
     "@justinribeiro/lite-youtube": "1.9.0",
-    "astro": "7.3.8",
-    "astro-auto-import": "0.5.2",
+    "astro": "7.5.3",
+    "astro-auto-import": "0.6.0",
     "date-fns": "4.4.0",
     "github-slugger": "2.0.0",
-    "marked": "18.1.1",
+    "marked": "18.4.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-icons": "5.7.0"
@@ -31,18 +31,23 @@
   "devDependencies": {
     "@tailwindcss/forms": "0.5.11",
     "@tailwindcss/typography": "0.5.20",
-    "@tailwindcss/vite": "4.3.3",
-    "@types/react": "19.3.0",
-    "@types/react-dom": "19.2.3",
-    "fast-xml-parser": "5.11.2",
-    "prettier": "3.9.10",
-    "prettier-plugin-astro": "0.14.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "fast-xml-parser": "5.12.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "sharp": "0.35.5",
-    "ssh2-sftp-client": "11.0.0",
-    "tailwindcss": "4.3.3",
-    "turndown": "7.2.4",
+    "sharp": "0.35.6",
+    "ssh2-sftp-client": "13.0.1",
+    "tailwindcss": "4.3.5",
+    "turndown": "7.2.5",
     "typescript": "6.0.3"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    }
+  }
 }
