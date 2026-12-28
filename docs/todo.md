@@ -270,7 +270,8 @@ Needs: everything above, privacy policy review + DNS plan from my tasks.
       git-ignored `stats/` and writes `stats/dashboard/*.json` for the claude.ai dashboard (since 2026-11-15 only the new site, counted from 2026-10-31; the old/new split is gone)
       [Kangaroos Website-Statistik](https://claude.ai/artifact/TUBXWB2RZ5ghWYbqjsYXdr). A Claude desktop scheduled task
       ("kangaroos-stats-refresh", Mondays 7:00, runs only while the app is open) runs the script and uploads the two files.
-      IONOS keeps about 8 weeks of logs. Privacy policy has a "Zugriffsstatistik" section
+      IONOS keeps about 8 weeks of logs, so since 2026-12-28 the script merges every run into `stats/history.json`
+      (git-ignored, only on this Mac – do not delete, older days cannot be rebuilt). Privacy policy has a "Zugriffsstatistik" section
 - [x] Check the live site after the domain switch — 2026-10-30: all pages, homepage assets and the restored images answer 200,
       `http://` → `https://`, all 542 old permalink redirects (incl. the 7 emoji slugs) go to the right page, category and
       upload links go to `/news/`, the sign-up form gets its token (config found in `private/`, not reachable from the web),

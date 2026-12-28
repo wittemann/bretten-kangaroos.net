@@ -8,10 +8,15 @@
 // counts in memory: no IP address, user agent or raw line is ever written to
 // disk. Visitors per day are counted with a hash of address + browser + day
 // and a random salt that only lives while the script runs.
+//
+// IONOS keeps the logs for about eight weeks only. The counts per day are
+// therefore kept in stats/history.json (local, git-ignored) and every run
+// merges the days still in the logs into it. Do not delete that file: older
+// days cannot be rebuilt.
 
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import SftpClient from "ssh2-sftp-client";
 
@@ -20,6 +25,7 @@ const HOST_KEY_SHA256 = "1gx2w8Rtv3wCgi7Jh8myf/KVd72cRQbow03UP8P095Q";
 const KEYCHAIN_SERVICE = "kangaroos-stats-sftp";
 const LOG_DIR = "/logs";
 const OUT_FILE = "stats/usage.json";
+const HISTORY_FILE = "stats/history.json";
 
 const HOSTS = new Set(["bretten-kangaroos.net", "www.bretten-kangaroos.net", "neu.bretten-kangaroos.net"]);
 // The domain moved from the old WordPress site to this one on 2026-10-30; count
@@ -110,6 +116,10 @@ function referrerSource(referer, ownHost) {
 }
 
 const device = (agent) => (/ipad|tablet/i.test(agent) ? "Tablet" : /mobi|android|iphone/i.test(agent) ? "Handy" : "Computer");
+const newDay = () => ({
+  pageviews: 0, visitors: 0, botRequests: 0, signups: 0,
+  sections: {}, pages: {}, devices: {}, sources: {}, hourByWeekday: {}, calendar: {}, downloads: {}, notFound: {},
+});
 const inc = (obj, key, by = 1) => (obj[key] = (obj[key] ?? 0) + by);
 
 function aggregate(lines, stats, salt) {
@@ -124,15 +134,15 @@ function aggregate(lines, stats, salt) {
     const day = `${yyyy}-${String(MONTHS[mon]).padStart(2, "0")}-${dd}`;
     if (day < FIRST_DAY) continue;
     const path = rawPath.split("?")[0].split("#")[0];
-    const s = stats.site;
+    const s = (stats.days[day] ??= newDay());
 
     if (method === "POST" && path === "/signup.php") {
-      inc(s.signups, day);
+      s.signups++;
       continue;
     }
     if (method !== "GET" && method !== "HEAD") continue;
     if (!agent || agent === "-" || BOT_AGENT.test(agent)) {
-      inc(s.botRequests, day);
+      s.botRequests++;
       continue;
     }
 
@@ -142,7 +152,7 @@ function aggregate(lines, stats, salt) {
       const key = createHash("sha256").update(salt + ip + agent + day + feed).digest("base64");
       if (!stats.seen.has(key)) {
         stats.seen.add(key);
-        inc((s.calendar[feed] ??= {}), day);
+        inc(s.calendar, feed);
       }
       continue;
     }
@@ -158,7 +168,7 @@ function aggregate(lines, stats, salt) {
     if (ASSET.test(path) || /^\/(wp-|_astro|images|files|feed|xmlrpc|signup)/.test(path)) continue;
 
     const date = new Date(`${day}T00:00:00`);
-    inc(s.pageviews, day);
+    s.pageviews++;
     inc(s.sections, section(path));
     inc(s.pages, decodeURIComponent(path.replace(/\/$/, "") || "/"));
     inc(s.devices, device(agent));
@@ -169,7 +179,7 @@ function aggregate(lines, stats, salt) {
     const visitor = createHash("sha256").update(salt + ip + agent + day).digest("base64");
     if (!stats.seen.has(visitor)) {
       stats.seen.add(visitor);
-      inc(s.visitors, day);
+      s.visitors++;
     }
   }
 }
@@ -181,13 +191,47 @@ const top = (obj, n) =>
       .slice(0, n),
   );
 
+function readHistory() {
+  try {
+    return JSON.parse(readFileSync(HISTORY_FILE, "utf8"));
+  } catch (err) {
+    // Only a missing file may start a new history; a broken one must not be overwritten.
+    if (err.code !== "ENOENT") throw err;
+    console.warn(`${HISTORY_FILE} not found, starting a new history from the logs`);
+    return { base: null, days: {} };
+  }
+}
+
+// A day can be incomplete on either side (today, or the oldest log already
+// partly deleted), so keep whichever version saw more requests.
+function mergeDays(history, days) {
+  const requests = (d) => d.pageviews + d.botRequests;
+  for (const [day, counts] of Object.entries(days)) {
+    const stored = history.days[day];
+    if (!stored || requests(counts) >= requests(stored)) history.days[day] = counts;
+  }
+  history.days = Object.fromEntries(Object.entries(history.days).sort(([a], [b]) => (a < b ? -1 : 1)));
+}
+
+// Totals over the whole history. `base` holds breakdowns of early days that
+// are only known as a sum; their daily counts are in `days` like all others.
+function totals(history) {
+  const site = newDay();
+  for (const key of ["pageviews", "visitors", "botRequests", "signups"]) {
+    site[key] = Object.fromEntries(Object.entries(history.days).map(([day, d]) => [day, d[key]]));
+  }
+  for (const part of [history.base, ...Object.values(history.days)]) {
+    for (const key of ["sections", "pages", "devices", "sources", "hourByWeekday", "calendar", "downloads", "notFound"]) {
+      for (const [name, n] of Object.entries(part?.[key] ?? {})) inc(site[key], name, n);
+    }
+  }
+  return site;
+}
+
 async function collect(sftp) {
+  const history = readHistory();
   const salt = randomBytes(32).toString("hex");
-  const site = {
-    pageviews: {}, visitors: {}, botRequests: {}, sections: {}, pages: {}, devices: {}, sources: {},
-    hourByWeekday: {}, calendar: {}, downloads: {}, notFound: {}, signups: {},
-  };
-  const stats = { unparsed: 0, seen: new Set(), site };
+  const stats = { unparsed: 0, seen: new Set(), days: {} };
 
   const files = (await sftp.list(LOG_DIR)).filter((f) => f.type === "-" && /^access\.log\.\d/.test(f.name));
   for (const f of files) {
@@ -198,7 +242,9 @@ async function collect(sftp) {
   }
   console.log();
 
-  const days = Object.keys(site.pageviews).sort();
+  mergeDays(history, stats.days);
+  const site = totals(history);
+  const days = Object.keys(history.days);
   const out = {
     generatedAt: new Date().toISOString(),
     period: { from: days[0], to: days.at(-1) },
@@ -211,6 +257,8 @@ async function collect(sftp) {
     },
   };
   mkdirSync("stats/dashboard", { recursive: true });
+  writeFileSync(`${HISTORY_FILE}.tmp`, JSON.stringify(history));
+  renameSync(`${HISTORY_FILE}.tmp`, HISTORY_FILE);
   writeFileSync(OUT_FILE, JSON.stringify(out, null, 1));
   writeDashboardFiles(out);
   console.log(`Written ${OUT_FILE}: ${out.period.from} – ${out.period.to}, ${stats.unparsed} unparsed lines`);
@@ -222,14 +270,13 @@ function writeDashboardFiles(out) {
   const s = out.site;
   const daily = [];
   const breakdown = [];
-  const days = new Set([...Object.keys(s.pageviews), ...Object.keys(s.visitors), ...Object.keys(s.botRequests)]);
-  for (const day of [...days].sort()) {
+  for (const day of Object.keys(s.pageviews)) {
     daily.push({
       day,
-      pageviews: s.pageviews[day] ?? 0,
-      visitors: s.visitors[day] ?? 0,
-      botRequests: s.botRequests[day] ?? 0,
-      signups: s.signups[day] ?? 0,
+      pageviews: s.pageviews[day],
+      visitors: s.visitors[day],
+      botRequests: s.botRequests[day],
+      signups: s.signups[day],
     });
   }
   const add = (dimension, obj) => {
@@ -242,9 +289,7 @@ function writeDashboardFiles(out) {
   add("Stunde", s.hourByWeekday); // key "<weekday 0=Mo>-<hour>"
   add("Download", s.downloads);
   add("Nicht gefunden", s.notFound);
-  const feeds = {};
-  for (const [feed, perDay] of Object.entries(s.calendar)) feeds[feed] = Object.values(perDay).reduce((a, b) => a + b, 0);
-  add("Kalender", feeds);
+  add("Kalender", s.calendar);
   writeFileSync("stats/dashboard/daily.json", JSON.stringify(daily));
   writeFileSync("stats/dashboard/breakdown.json", JSON.stringify(breakdown));
 }
