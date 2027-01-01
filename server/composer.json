@@ -5,7 +5,7 @@
     "license": "proprietary",
     "require": {
         "php": ">=8.3",
-        "phpmailer/phpmailer": "7.5.0"
+        "phpmailer/phpmailer": "7.5.2"
     },
     "config": {
         "platform": {
